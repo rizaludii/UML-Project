@@ -1,0 +1,148 @@
+%% Mermaid class diagram for simple academic system
+classDiagram
+
+%% Core user hierarchy
+class EntityUser {
+  +UUID id
+  +string name
+  +string email
+  +string passwordHash
+  +Role role
+  +DateTime createdAt
+  +DateTime updatedAt
+  +login(email, password): Session
+  +logout(sessionId): bool
+  +resetPassword(): bool
+}
+
+class Mahasiswa {
+  +string studentId
+  +int enrollmentYear
+  +string majorId
+  +float gpa
+  +List~Enrollment~ enrollments
+  +List~Course~ currentCourses
+  +enroll(courseId, semester): Enrollment
+  +dropCourse(courseId): bool
+  +viewGrades(): List~Grade~
+}
+
+class Dosen {
+  +string staffId
+  +string title
+  +string departmentId
+  +List~Course~ coursesTaught
+  +assignGrade(studentId, courseId, grade): Grade
+  +createAssignment(courseId, title, dueDate): Assignment
+}
+
+class Admin {
+  +string adminId
+  +List~string~ permissions
+  +createUser(userData): EntityUser
+  +assignRole(userId, roleName): bool
+  +manageCourse(courseId, action): bool
+}
+
+%% Supporting entities
+class Course {
+  +string courseId
+  +string code
+  +string name
+  +int credits
+  +string departmentId
+  +string lecturerId
+  +List~Enrollment~ enrollments
+  +addStudent(studentId): Enrollment
+  +removeStudent(studentId): bool
+}
+
+class Enrollment {
+  +string enrollmentId
+  +string studentId
+  +string courseId
+  +string semester
+  +Grade grade
+  +string status  // e.g., enrolled, dropped, completed
+  +enrollDate: DateTime
+}
+
+class Department {
+  +string departmentId
+  +string name
+  +string headId
+  +List~Course~ courses
+}
+
+class Grade {
+  +string gradeId
+  +string enrollmentId
+  +string value  // e.g., A, B+, 85
+  +float numericValue
+  +DateTime recordedAt
+}
+
+class Role {
+  +string name
+  +List~string~ permissions
+}
+
+class Notification {
+  +string notificationId
+  +string userId
+  +string type
+  +string message
+  +DateTime sentAt
+  +DateTime readAt
+  +send(): bool
+  +markRead(): bool
+}
+
+class Session {
+  +string sessionId
+  +string userId
+  +string token
+  +DateTime expiresAt
+  +revoke(): bool
+}
+
+class Assignment {
+  +string assignmentId
+  +string courseId
+  +string title
+  +string description
+  +DateTime dueDate
+  +List~Submission~ submissions
+  +createSubmission(studentId, content): Submission
+}
+
+class Submission {
+  +string submissionId
+  +string assignmentId
+  +string studentId
+  +DateTime submittedAt
+  +string contentUrl
+  +Grade grade
+}
+
+%% Relationships
+EntityUser <|-- Mahasiswa
+EntityUser <|-- Dosen
+EntityUser <|-- Admin
+
+Mahasiswa "1" o-- "0..*" Enrollment : has
+Course "1" o-- "0..*" Enrollment : contains
+Course "1" <-- "0..*" Dosen : teaches
+Department "1" o-- "0..*" Course : offers
+Role "1" <-- "0..*" EntityUser : assigned
+EntityUser "1" o-- "0..*" Session : sessions
+EntityUser "1" o-- "0..*" Notification : notifications
+Course "1" o-- "0..*" Assignment : includes
+Assignment "1" o-- "0..*" Submission : receives
+Submission "1" --> "0..1" Grade : graded
+Enrollment "1" --> "0..1" Grade : final
+
+%% Notes
+%% - Use `Enrollment.grade` for final numeric/letter grade per course.
+%% - `Role.permissions` centralizes authorization.
+%% - `EntityUser` stores common user fields; specialized classes extend it.

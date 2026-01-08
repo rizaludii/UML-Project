@@ -1,0 +1,15 @@
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+env/
+build/
+dist/
+*.egg-info
+*.sqlite3
+.pytest_cache
+.git
+node_modules
+src/django_academic/staticfiles

@@ -1,0 +1,23 @@
+{
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "username": "your_username",
+    "password": "your_password",
+    "database": "academic_app"
+  },
+  "server": {
+    "port": 3000
+  },
+  "email": {
+    "service": "gmail",
+    "user": "your_email@gmail.com",
+    "password": "your_email_password"
+  },
+  "sms": {
+    "provider": "twilio",
+    "accountSid": "your_account_sid",
+    "authToken": "your_auth_token",
+    "fromNumber": "+1234567890"
+  }
+}
